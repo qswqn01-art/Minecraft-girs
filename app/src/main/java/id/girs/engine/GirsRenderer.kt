@@ -66,8 +66,9 @@ class GirsRenderer : GLSurfaceView.Renderer {
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         val fx=sin(yaw); val fz=-cos(yaw)
         val camDistance=7.2f
-        Matrix.setLookAtM(view,0,px-fx*camDistance,py+4.1f+pitch*2f,pz-fz*camDistance,
-            px+fx*1.2f,py+1.15f+pitch,pz+fz*1.2f,0f,1f,0f)
+        val playerY=ground(px,pz)+py
+        Matrix.setLookAtM(view,0,px-fx*camDistance,playerY+4.1f+pitch*2f,pz-fz*camDistance,
+            px+fx*1.2f,playerY+1.15f+pitch,pz+fz*1.2f,0f,1f,0f)
         Matrix.multiplyMM(vp,0,projection,0,view,0)
         GLES30.glUseProgram(program)
         GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(program,"uVP"),1,false,vp,0)
@@ -100,8 +101,7 @@ class GirsRenderer : GLSurfaceView.Renderer {
         val nz=(pz+(fz*(-mz)+rz*mx)*speed*dt).coerceIn(2f,30f)
         px=nx;pz=nz
         vy-=17f*dt;py+=vy*dt
-        val floor=ground(px,pz)
-        if(py<=floor){py=floor;vy=0f;grounded=true}
+        if(py<=0f){py=0f;vy=0f;grounded=true}
         anim+=dt*(if(sprint)13f else 8f)*(abs(mx)+abs(mz)).coerceAtMost(1f)
     }
 
