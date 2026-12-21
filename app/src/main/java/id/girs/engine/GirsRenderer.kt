@@ -78,7 +78,7 @@ class GirsRenderer : GLSurfaceView.Renderer {
     private fun update(dt:Float){
         val fx=sin(yaw); val fz=-cos(yaw); val rx=cos(yaw); val rz=sin(yaw)
         px=(px+(fx*(-mz)+rx*mx)*(if(sprint)6.2f else 4f)*dt).coerceIn(1f,30f)
-        pz=(pz+(fz*(-mz)+rz*mx)*4f*dt).coerceIn(1f,30f)
+        pz=(pz+(fz*(-mz)+rz*mx)*(if(sprint)6.2f else 4f)*dt).coerceIn(1f,30f)
         vy-=18f*dt; py+=vy*dt
         val floor=height(px.roundToInt(),pz.roundToInt()).toFloat()
         if(py<=floor+1f){py=floor+1f;vy=0f;grounded=true}
