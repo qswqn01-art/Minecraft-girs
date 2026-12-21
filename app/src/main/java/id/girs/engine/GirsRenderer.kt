@@ -46,8 +46,8 @@ class GirsRenderer : GLSurfaceView.Renderer {
     override fun onSurfaceCreated(gl:GL10?,config:EGLConfig?) {
         GLES30.glClearColor(.48f,.69f,.72f,1f)
         GLES30.glEnable(GLES30.GL_DEPTH_TEST)
-        GLES30.glEnable(GLES30.GL_CULL_FACE)
-        GLES30.glCullFace(GLES30.GL_BACK)
+        // Keep procedural leaf and terrain triangles visible from both sides.
+        GLES30.glDisable(GLES30.GL_CULL_FACE)
         program=program(VS,FS)
         buildWorld()
         last=System.nanoTime()
