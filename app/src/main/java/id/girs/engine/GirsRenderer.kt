@@ -21,6 +21,7 @@ class GirsRenderer : GLSurfaceView.Renderer {
     private var pitch=-.25f
     private var mx=0f
     private var mz=0f
+    private var sprint=false
     private var px=16f
     private var pz=16f
     private var py=5f
@@ -31,6 +32,7 @@ class GirsRenderer : GLSurfaceView.Renderer {
 
     fun rotateCamera(dx:Float,dy:Float){yaw+=dx;pitch=(pitch+dy).coerceIn(-1.1f,.8f)}
     fun setMovement(x:Float,z:Float){mx=x;mz=z}
+    fun setSprint(enabled:Boolean){sprint=enabled}
     fun jump(){if(grounded){vy=7f;grounded=false}}
 
     override fun onSurfaceCreated(gl:GL10?,config:EGLConfig?){
@@ -47,7 +49,8 @@ class GirsRenderer : GLSurfaceView.Renderer {
         update(dt)
         GLES30.glClear(GLES30.GL_COLOR_BUFFER_BIT or GLES30.GL_DEPTH_BUFFER_BIT)
         val fx=sin(yaw); val fz=-cos(yaw)
-        Matrix.setLookAtM(view,0,px-fx*7f,py+4.2f,pz-fz*7f,px+fx*2f,py+.7f,pz+fz*2f,0f,1f,0f)
+        val camHeight=4.2f + pitch*2.0f
+        Matrix.setLookAtM(view,0,px-fx*7f,py+camHeight,pz-fz*7f,px+fx*2f,py+.7f+pitch,pz+fz*2f,0f,1f,0f)
         Matrix.multiplyMM(vp,0,projection,0,view,0)
         GLES30.glUseProgram(program)
         GLES30.glUniformMatrix4fv(GLES30.glGetUniformLocation(program,"uVP"),1,false,vp,0)
@@ -74,7 +77,7 @@ class GirsRenderer : GLSurfaceView.Renderer {
     }
     private fun update(dt:Float){
         val fx=sin(yaw); val fz=-cos(yaw); val rx=cos(yaw); val rz=sin(yaw)
-        px=(px+(fx*(-mz)+rx*mx)*4f*dt).coerceIn(1f,30f)
+        px=(px+(fx*(-mz)+rx*mx)*(if(sprint)6.2f else 4f)*dt).coerceIn(1f,30f)
         pz=(pz+(fz*(-mz)+rz*mx)*4f*dt).coerceIn(1f,30f)
         vy-=18f*dt; py+=vy*dt
         val floor=height(px.roundToInt(),pz.roundToInt()).toFloat()
