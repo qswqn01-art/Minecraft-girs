@@ -31,6 +31,7 @@ private class GirsSurface(activity: Activity) : GLSurfaceView(activity) {
     val game = GirsRenderer()
     init { setEGLContextClientVersion(3); setRenderer(game); renderMode = RENDERMODE_CONTINUOUSLY }
     fun move(x: Float, z: Float) = game.setMovement(x,z)
+    fun sprint(enabled: Boolean) = game.setSprint(enabled)
     fun jump() = game.jump()
     fun mine() = game.mineBlock()
     fun place() = game.placeBlock()
@@ -47,20 +48,26 @@ private class GameControls(context: android.content.Context, private val game: G
     private var lookId=-1
     private var lastX=0f
     private var lastY=0f
+    private var sprinting=false
     override fun onDraw(c:Canvas) {
         val w=width.toFloat(); val h=height.toFloat()
         p.color=0x55303030
         c.drawCircle(112f,h-105f,76f,p)
         p.color=0xBBFFFFFF.toInt()
         c.drawCircle(112f+dx*48f,h-105f+dy*48f,28f,p)
-        button(c,w-190f,h-120f,"MINE")
-        button(c,w-100f,h-120f,"PLACE")
+        p.color=0xCC10251B.toInt()
+        c.drawRoundRect(18f,14f,310f,60f,18f,18f,p)
+        p.color=Color.WHITE; p.textSize=17f; p.typeface=android.graphics.Typeface.DEFAULT_BOLD
+        c.drawText("AMAZON  •  SURVIVAL",34f,43f,p)
+        button(c,w-190f,h-120f,"ATTACK")
+        button(c,w-100f,h-120f,"INTERACT")
         button(c,w-100f,h-215f,"JUMP")
-        p.color=Color.WHITE; p.textSize=20f
-        c.drawText("GIRS 0.2  •  DRAG TO LOOK",24f,34f,p)
+        button(c,w-200f,h-215f,if(sprinting) "RUN ON" else "RUN")
+        p.color=Color.WHITE; p.textSize=12f
+        c.drawText("DRAG RIGHT SIDE TO LOOK",24f,h-22f,p)
     }
     private fun button(c:Canvas,x:Float,y:Float,t:String) {
-        p.color=0x99507090.toInt(); c.drawCircle(x,y,42f,p)
+        p.color=0xCC426B4C.toInt(); c.drawCircle(x,y,42f,p)
         p.color=Color.WHITE; p.textSize=12f; p.textAlign=Paint.Align.CENTER
         c.drawText(t,x,y+4f,p); p.textAlign=Paint.Align.LEFT
     }
@@ -75,6 +82,7 @@ private class GameControls(context: android.content.Context, private val game: G
                         hypot(x-(w-100f),y-(h-215f))<54f -> game.jump()
                         hypot(x-(w-190f),y-(h-120f))<54f -> game.mine()
                         hypot(x-(w-100f),y-(h-120f))<54f -> game.place()
+                        hypot(x-(w-200f),y-(h-215f))<54f -> { sprinting=!sprinting; game.sprint(sprinting) }
                         else -> { lookId=id; lastX=x; lastY=y }
                     }
                 } else if(x>w*.45f) { lookId=id; lastX=x; lastY=y }
