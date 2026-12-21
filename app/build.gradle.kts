@@ -10,8 +10,8 @@ android {
         applicationId = "id.girs.engine"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "0.2.1-alpha"
+        versionCode = 4
+        versionName = "0.3.0-amazon-alpha"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
